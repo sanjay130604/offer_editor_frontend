@@ -1,7 +1,9 @@
 import axios from 'axios';
 
 const API = axios.create({
-    baseURL: 'http://localhost:5000/api',
+    baseURL: import.meta.env.MODE === 'production'
+        ? 'https://offer-editor-backend.onrender.com/api'
+        : 'http://localhost:5000/api',
 });
 
 // Add a request interceptor to attach the token
