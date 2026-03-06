@@ -12,17 +12,57 @@ const PolicyAgreement = () => {
         postProbationSalary: '',
         workStartTime: '',
         workEndTime: '',
-        date: new Date().toISOString().split('T')[0]
+        date: new Date().toISOString().split('T')[0],
+        internshipMonths: 6,
+        trainingMonths: 2,
+        probationMonths: 4,
+        postProbationMonths: 2
     });
     const [showMailModal, setShowMailModal] = useState(false);
     const [recipientEmail, setRecipientEmail] = useState('');
     const [isSending, setIsSending] = useState(false);
     const [mailStatus, setMailStatus] = useState({ type: '', message: '' });
+    const [coverLetter, setCoverLetter] = useState('');
 
     const previewRef = useRef();
 
+    // Sync Cover Letter with Form Data
+    useEffect(() => {
+        const formattedDate = formData.date
+            ? formData.date.split('-').reverse().join('-')
+            : new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+        setCoverLetter(`Dear ${formData.candidateName || 'Candidate'},
+
+Greetings from VTAB Square Pvt Ltd.
+
+As part of your onboarding process, please find attached the Policy Agreement document outlining the internship structure, training period, probation terms, working hours, leave policy, salary structure, and resignation policy applicable to your role.
+
+We request you to carefully review the attached document and confirm your acceptance of the policies mentioned.
+
+Kindly complete the following steps to proceed with the onboarding process:
+
+• Reply to this email with your confirmation
+• Attach a recent passport-sized photograph
+• Share a copy of your ID proof along with the signed agreement
+• Provide your educational certificates
+
+Please feel free to contact the HR team if you have any questions or require further clarification.
+
+We look forward to your successful journey with VTAB Square Pvt Ltd.
+
+Best Regards,
+HR Director
+VTAB Square Pvt Ltd
+(Now Part of Siroco)`);
+    }, [formData.candidateName, formData.date]);
+
     const validateForm = () => {
-        const required = ['candidateName', 'stipend', 'probationSalary', 'postProbationSalary', 'workStartTime', 'workEndTime'];
+        const required = [
+            'candidateName', 'stipend', 'probationSalary', 'postProbationSalary',
+            'workStartTime', 'workEndTime', 'internshipMonths', 'trainingMonths',
+            'probationMonths', 'postProbationMonths'
+        ];
         const missing = required.filter(f => !formData[f]);
         if (missing.length > 0) {
             alert('Please fill in all mandatory fields before proceeding.');
@@ -67,7 +107,7 @@ const PolicyAgreement = () => {
 
                 pdf.addImage(dataUrl, 'PNG', 0, 0, 210, 297);
             }
-            pdf.save(`Policy_Agreement_${formData.candidateName || 'Candidate'}.pdf`);
+            pdf.save(`Policy_Agreement_Letter_${formData.candidateName || 'Candidate'}.pdf`);
         } catch (error) {
             console.error('PDF download error:', error);
             alert('Failed to generate PDF.');
@@ -130,7 +170,9 @@ const PolicyAgreement = () => {
             const response = await API.post('/offer/send-email', {
                 toEmail: recipientEmail,
                 candidateName: formData.candidateName || 'Candidate',
-                joiningDate: formData.date.split('-').reverse().join('-'),
+                customSubject: `Policy Agreement - ${formData.candidateName || 'Candidate'}`,
+                customFileName: `Policy_Agreement_Letter_${formData.candidateName || 'Candidate'}.pdf`,
+                customMailContent: coverLetter,
                 pdfBase64: pdfDataUri
             });
 
@@ -273,6 +315,78 @@ const PolicyAgreement = () => {
                                 </div>
                             </div>
                         </section>
+
+                        <section>
+                            <div className="flex items-center gap-3 mb-6">
+                                <div className="p-2 bg-purple-50 rounded-lg">
+                                    <Clock className="w-4 h-4 text-purple-600" />
+                                </div>
+                                <h3 className="text-slate-900 font-bold text-base">Policy Periods (Months)</h3>
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className={labelClass}>Internship <span className="text-red-500">*</span></label>
+                                    <input
+                                        type="number"
+                                        className={inputClass}
+                                        value={formData.internshipMonths}
+                                        onChange={(e) => setFormData({ ...formData, internshipMonths: e.target.value })}
+                                    />
+                                </div>
+                                <div>
+                                    <label className={labelClass}>Training <span className="text-red-500">*</span></label>
+                                    <input
+                                        type="number"
+                                        className={inputClass}
+                                        value={formData.trainingMonths}
+                                        onChange={(e) => setFormData({ ...formData, trainingMonths: e.target.value })}
+                                    />
+                                </div>
+                                <div>
+                                    <label className={labelClass}>Probation <span className="text-red-500">*</span></label>
+                                    <input
+                                        type="number"
+                                        className={inputClass}
+                                        value={formData.probationMonths}
+                                        onChange={(e) => setFormData({ ...formData, probationMonths: e.target.value })}
+                                    />
+                                </div>
+                                <div>
+                                    <label className={labelClass}>Post-Probation <span className="text-red-500">*</span></label>
+                                    <input
+                                        type="number"
+                                        className={inputClass}
+                                        value={formData.postProbationMonths}
+                                        onChange={(e) => setFormData({ ...formData, postProbationMonths: e.target.value })}
+                                    />
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* Cover Letter Editor - Commented out as requested
+                        <section>
+                            <div className="flex items-center gap-3 mb-6">
+                                <div className="p-2 bg-indigo-50 rounded-lg">
+                                    <Mail className="w-4 h-4 text-indigo-600" />
+                                </div>
+                                <h3 className="text-slate-900 font-bold text-base">Cover Letter</h3>
+                            </div>
+                            <div className="space-y-4">
+                                <p className="text-[10px] text-slate-500 bg-slate-50 p-3 rounded-lg border border-slate-100 italic">
+                                    This content will be used as the body of the email when sending the letter.
+                                </p>
+                                <div>
+                                    <label className={labelClass}>Email Body Preview</label>
+                                    <textarea
+                                        className={`${inputClass} min-h-[400px] resize-none text-[13px] leading-relaxed font-serif`}
+                                        value={coverLetter}
+                                        onChange={(e) => setCoverLetter(e.target.value)}
+                                        placeholder="Enter the email body..."
+                                    />
+                                </div>
+                            </div>
+                        </section>
+                        */}
                     </div>
                 </div>
 
@@ -290,22 +404,24 @@ const PolicyAgreement = () => {
                                         IND: (996) 258-7975
                                     </div>
                                     <div className="flex flex-col items-center">
-                                        <div className="mb-2">
-                                            <img src="/vtab.jpg" alt="VTAB" className="w-16 h-16 object-contain" />
+                                        <div className="mb-2 bg-white p-2 w-18 h-18 flex items-center justify-center">
+                                            <img src="/vtab.jpg" alt="VTAB" className="w-10 h-10 object-contain" />
                                         </div>
                                         <div className="text-[10px] font-bold tracking-widest uppercase text-white opacity-80 mb-2">Now part of</div>
                                         <img src="/siroco.jpeg" alt="SIROCO" className="h-8 object-contain" />
                                     </div>
                                 </div>
 
-                                <div className="flex-1 flex flex-col items-center justify-center text-center">
-                                    <h2 className="text-2xl font-medium mb-4">Prepared for</h2>
-                                    <div className="w-64 h-[1px] bg-white/20 mb-4" />
-                                    <p className="text-xl font-light text-white">Internship and salary structure</p>
+                                <div className="flex-1 flex flex-col items-center justify-center text-center px-12 text-white">
+                                    <div className="text-2xl font-medium mb-6 uppercase tracking-[0.2em] opacity-90 text-[14px]">Prepared for</div>
+                                    <div className="w-64 h-[1px] bg-white/20 mb-8" />
+                                    <div className="text-xl font-light tracking-[0.15em] uppercase leading-relaxed text-[16px]">
+                                        Internship and salary structure
+                                    </div>
                                 </div>
-                                <div className="bg-white text-[#0A2458] p-12">
-                                    <h3 className="font-bold text-sm mb-3">Statement of Confidentiality</h3>
-                                    <p className="text-[10px] leading-relaxed opacity-90">
+                                <div className="bg-white pt-10 px-12 pb-12 mt-auto">
+                                    <h4 className="text-[#0A2458] font-bold text-xs mb-1 text-center italic">Statement of Confidentiality</h4>
+                                    <p className="text-[10px] leading-relaxed text-slate-800 text-center font-medium opacity-80">
                                         This proposal has been distributed on a confidential basis for your information only. By accepting it, you agree not to disseminate it to any other person or entity in any manner and not to use the information for any purpose other than considering opportunities for a cooperative business relationship with the owner of this portfolio.
                                     </p>
                                 </div>
@@ -320,9 +436,9 @@ const PolicyAgreement = () => {
                                         US: (844) 708-0008<br />
                                         IND: (996) 258-7975
                                     </div>
-                                    <div className="flex flex-col items-center gap-1">
-                                        <div className="mb-1">
-                                            <img src="/vtab.jpg" alt="VTAB" className="w-14 h-14 object-contain" />
+                                    <div className="flex flex-col items-center">
+                                        <div className="mb-2 bg-white rounded p-2 w-14 h-14 flex items-center justify-center">
+                                            <img src="/vtab.jpg" alt="VTAB" className="w-10 h-10 object-contain" />
                                         </div>
                                         <div className="text-[9px] font-bold tracking-widest uppercase">NOW PART OF</div>
                                         <img src="/siroco.jpeg" alt="SIROCO" className="h-7 object-contain" />
@@ -343,19 +459,19 @@ const PolicyAgreement = () => {
                                     <div className="space-y-4 text-[11px] leading-relaxed">
                                         <div className="flex gap-4">
                                             <span className="font-bold min-w-[20px]">1.</span>
-                                            <p><span className="font-bold">Internship Period:</span> Upon acceptance of the offer, the initial (6) months shall constitute an paid internship Successful completion will get 30 Thousand Rupees</p>
+                                            <p><span className="font-bold">Internship Period:</span> Upon acceptance of the offer, the initial ({formData.internshipMonths}) months shall constitute an paid internship Successful completion will get 30 Thousand Rupees</p>
                                         </div>
                                         <div className="flex gap-4">
                                             <span className="font-bold min-w-[20px]">2.</span>
-                                            <p><span className="font-bold">Training Period:</span> Upon successful completion of the internship, you will enter a (2)-months training phase with a stipend of {formData.stipend}.</p>
+                                            <p><span className="font-bold">Training Period:</span> Upon successful completion of the internship, you will enter a ({formData.trainingMonths})-months training phase with a stipend of {formData.stipend}.</p>
                                         </div>
                                         <div className="flex gap-4">
                                             <span className="font-bold min-w-[20px]">3.</span>
-                                            <p><span className="font-bold">Probation Period:</span> After the training, you will proceed to a (4)-months' probation period with a salary of {formData.probationSalary}.</p>
+                                            <p><span className="font-bold">Probation Period:</span> After the training, you will proceed to a ({formData.probationMonths})-months' probation period with a salary of {formData.probationSalary}.</p>
                                         </div>
                                         <div className="flex gap-4">
                                             <span className="font-bold min-w-[20px]">4.</span>
-                                            <p><span className="font-bold">Post-Probation Period:</span> Upon successfully completing probation, your salary will increase to {formData.postProbationSalary} for the following 2 months.</p>
+                                            <p><span className="font-bold">Post-Probation Period:</span> Upon successfully completing probation, your salary will increase to {formData.postProbationSalary} for the following {formData.postProbationMonths} months.</p>
                                         </div>
                                         <div className="flex gap-4">
                                             <span className="font-bold min-w-[20px]">5.</span>
@@ -400,9 +516,9 @@ const PolicyAgreement = () => {
                                         US: (844) 708-0008<br />
                                         IND: (996) 258-7975
                                     </div>
-                                    <div className="flex flex-col items-center gap-1">
-                                        <div className="mb-1">
-                                            <img src="/vtab.jpg" alt="VTAB" className="w-14 h-14 object-contain" />
+                                    <div className="flex flex-col items-center">
+                                        <div className="mb-2 bg-white rounded p-2 w-14 h-14 flex items-center justify-center">
+                                            <img src="/vtab.jpg" alt="VTAB" className="w-10 h-10 object-contain" />
                                         </div>
                                         <div className="text-[9px] font-bold tracking-widest uppercase">NOW PART OF</div>
                                         <img src="/siroco.jpeg" alt="SIROCO" className="h-7 object-contain" />
@@ -602,3 +718,8 @@ const PolicyAgreement = () => {
 };
 
 export default PolicyAgreement;
+
+
+
+
+

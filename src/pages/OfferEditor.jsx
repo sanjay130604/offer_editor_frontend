@@ -162,10 +162,34 @@ const OfferEditor = () => {
                 throw new Error('Failed to generate PDF');
             }
 
+            const joinedDateFormatted = formData.joiningDate
+                ? new Date(formData.joiningDate).toLocaleDateString('en-GB', {
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric'
+                })
+                : '[Date]';
+
             const response = await API.post('/offer/send-email', {
                 toEmail: recipientEmail,
                 candidateName: formData.toName || 'Candidate',
-                joiningDate: formData.joiningDate.split('-').reverse().join('-') || 'Date',
+                joiningDate: joinedDateFormatted,
+                customFileName: `Offer_Letter_${formData.toName || 'Candidate'}.pdf`,
+                customSubject: `Confirmation of Joining – ${formData.designation || 'Internship'}`,
+                customMailContent: `Dear ${formData.toName || 'Candidate'},
+ 
+ Greetings.
+
+Thank you for confirming my joining with VTAB Square Pvt Ltd as a ${formData.designation || 'Paid Intern'} effective from ${joinedDateFormatted}. I acknowledge the receipt of the Employment Joining Confirmation Letter.
+
+I am grateful for this opportunity and look forward to working under the guidance of my reporting manager, ${formData.reportingManager?.startsWith('Mr.') ? '' : 'Mr. '}${formData.reportingManager || 'Vignesh Raja'}, and contributing to the growth and success of the organization.
+
+Please let me know if any additional information or documentation is required from my side.
+
+Thank you.
+
+Best regards,
+${formData.toName || 'Sanjay S'}`,
                 pdfBase64: pdfDataUri
             });
 
@@ -246,6 +270,7 @@ const OfferEditor = () => {
                                         type="date"
                                         className={inputClass}
                                         value={formData.date}
+                                        min={new Date().toISOString().split('T')[0]}
                                         onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                                     />
                                 </div>
@@ -408,8 +433,8 @@ const OfferEditor = () => {
                                         IND: (996) 258-7975
                                     </div>
                                     {/* <div className="flex flex-col items-end">
-                                        <div className="mb-2">
-                                            <img src="/vtab.jpg" alt="Logo" className="w-16 h-16 object-contain" />
+                                        <div className="mb-2 bg-white rounded p-2 w-14 h-14 flex items-center justify-center">
+                                            <img src="/vtab.jpg" alt="Logo" className="w-10 h-10 object-contain" />
                                         </div>
                                         <div className="text-white text-[9px] font-bold tracking-widest uppercase">Now part of</div>
                                         <div className="mt-1">
@@ -417,8 +442,8 @@ const OfferEditor = () => {
                                         </div>
                                     </div> */}
                                     <div className="flex flex-col items-center">
-                                        <div className="mb-2">
-                                            <img src="/vtab.jpg" alt="VTAB" className="w-16 h-16 object-contain" />
+                                        <div className="mb-2 bg-white p-2 w-18 h-18 flex items-center justify-center">
+                                            <img src="/vtab.jpg" alt="VTAB" className="w-10 h-10 object-contain" />
                                         </div>
                                         <div className="text-[10px] font-bold tracking-widest uppercase text-white opacity-80 mb-2">Now part of</div>
                                         <img src="/siroco.jpeg" alt="SIROCO" className="h-8 object-contain" />
@@ -426,15 +451,18 @@ const OfferEditor = () => {
                                 </div>
 
                                 {/* Title Page 1 */}
-                                <div className="flex-1 flex flex-col items-center justify-center text-center">
-                                    <div className="text-white text-xl font-medium tracking-wide mb-2">Prepared for</div>
-                                    <div className="text-white text-lg font-light border-t pt-2 px-8" style={{ borderColor: 'rgba(255, 255, 255, 0.2)' }}>Offer Letter</div>
+                                <div className="flex-1 flex flex-col items-center justify-center text-center px-12">
+                                    <div className="text-white text-2xl font-medium mb-6 uppercase tracking-[0.2em] opacity-90 text-[14px]">Prepared for</div>
+                                    <div className="w-64 h-[1px] bg-white/20 mb-8"></div>
+                                    <div className="text-white text-xl font-light tracking-[0.15em] uppercase leading-relaxed text-[16px]">
+                                        Offer Letter
+                                    </div>
                                 </div>
 
                                 {/* Footer Page 1 */}
-                                <div className="bg-white pt-10 px-12 pb-12">
-                                    <h4 className="text-[#0A2458] font-bold text-sm mb-2">Statement of Confidentiality</h4>
-                                    <p className="text-[9px] leading-relaxed text-slate-700">
+                                <div className="bg-white pt-10 px-12 pb-12 mt-auto">
+                                    <h4 className="text-[#0A2458] font-bold text-xs mb-1 text-center italic">Statement of Confidentiality</h4>
+                                    <p className="text-[10px] leading-relaxed text-slate-800 text-center font-medium opacity-80">
                                         This proposal has been distributed on a confidential basis for your information only. By accepting it, you agree not to disseminate it to any other person or entity in any manner and not to use the information for any purpose other than considering opportunities for a cooperative business relationship with owner of portfolio.
                                     </p>
                                 </div>
@@ -452,16 +480,16 @@ const OfferEditor = () => {
                                     </div>
                                     {/* <div className="flex flex-col items-end">
                                         <div className="mb-1">
-                                            <img src="/vtab.jpg" alt="Logo" className="w-12 h-12 object-contain" />
+                                            <img src="/vtab.jpg" alt="Logo" className="w-10 h-10 object-contain" />
                                         </div>
                                         <div className="text-white text-[7px] font-bold tracking-widest uppercase opacity-80">Now part of</div>
                                         <div className="mt-0.5">
                                             <img src="/siroco.png" alt="SIROCo" className="h-8 w-auto object-contain" />
                                         </div>
                                     </div> */}
-                                                                        <div className="flex flex-col items-center">
-                                        <div className="mb-2">
-                                            <img src="/vtab.jpg" alt="VTAB" className="w-16 h-16 object-contain" />
+                                    <div className="flex flex-col items-center">
+                                        <div className="mb-2 bg-white p-2 w-14 h-14 flex items-center justify-center">
+                                            <img src="/vtab.jpg" alt="VTAB" className="w-10 h-10 object-contain" />
                                         </div>
                                         <div className="text-[10px] font-bold tracking-widest uppercase text-white opacity-80 mb-2">Now part of</div>
                                         <img src="/siroco.jpeg" alt="SIROCO" className="h-8 object-contain" />
@@ -685,3 +713,8 @@ const OfferEditor = () => {
 };
 
 export default OfferEditor;
+
+
+
+
+

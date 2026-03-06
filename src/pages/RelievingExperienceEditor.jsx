@@ -10,25 +10,87 @@ const RelievingExperienceEditor = () => {
         toName: '',
         employeeId: '',
         fromDate: '',
-        designation: '',
+        relievingDate: '',
+        jobTitle: '',
+        businessTitle: '',
     });
     const [showMailModal, setShowMailModal] = useState(false);
     const [recipientEmail, setRecipientEmail] = useState('');
     const [isSending, setIsSending] = useState(false);
     const [mailStatus, setMailStatus] = useState({ type: '', message: '' });
+    const [coverLetter, setCoverLetter] = useState(`Dear Mr. ${formData.toName || 'Employee'},
+
+Greetings from VTAB Square Pvt Ltd.
+
+Please find attached your Experience Letter and Relieving Letter issued by VTAB Square Pvt Ltd.
+
+This letter confirms that your resignation has been accepted and that you have been relieved from your duties with the organization as per the effective date mentioned in the attached document. It also certifies your employment with the company in the role of ${formData.businessTitle || formData.jobTitle || 'Data Analyst'} during your tenure.
+
+We sincerely appreciate your contributions during your time with the organization and thank you for your efforts and dedication.
+We wish you continued success in your future endeavors.
+If you require any additional documentation or assistance, please feel free to contact us.
+
+Best Regards,
+Brindha
+Director – IT & HR
+Authorized Signatory
+VTAB Square Pvt Ltd
+(Now Part of Siroco)`);
 
     const previewRef = useRef();
 
+    // Sync Cover Letter with To Name and Role
+    useEffect(() => {
+        setCoverLetter(`Dear Mr. ${formData.toName || 'Employee'},
+
+Greetings from VTAB Square Pvt Ltd.
+
+Please find attached your Experience Letter and Relieving Letter issued by VTAB Square Pvt Ltd.
+
+This letter confirms that your resignation has been accepted and that you have been relieved from your duties with the organization as per the effective date mentioned in the attached document. It also certifies your employment with the company in the role of ${formData.businessTitle || formData.jobTitle || 'Data Analyst'} during your tenure.
+
+We sincerely appreciate your contributions during your time with the organization and thank you for your efforts and dedication.
+We wish you continued success in your future endeavors.
+If you require any additional documentation or assistance, please feel free to contact us.
+
+Best Regards,
+Brindha
+Director – IT & HR
+Authorized Signatory
+VTAB Square Pvt Ltd
+(Now Part of Siroco)`);
+    }, [formData.toName, formData.businessTitle, formData.jobTitle]);
+
     const validateForm = () => {
-        const requiredFields = ['toName', 'employeeId', 'fromDate', 'designation'];
+        const requiredFields = ['toName', 'employeeId', 'fromDate', 'relievingDate', 'jobTitle', 'businessTitle'];
         const missingFields = requiredFields.filter(field => !formData[field]);
 
         if (missingFields.length > 0) {
             alert('Please fill in all mandatory fields before proceeding.');
             return false;
         }
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const joinedDate = new Date(formData.fromDate);
+        const relDate = new Date(formData.relievingDate);
+
+        if (joinedDate < today) {
+            alert('Joined Date cannot be in the past.');
+            return false;
+        }
+
+        if (relDate <= today) {
+            alert('Relieving Date must be a future date (cannot be today or in the past).');
+            return false;
+        }
+
         return true;
     };
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    const tomorrowStr = new Date(Date.now() + 86400000).toISOString().split('T')[0];
 
     const downloadPDF = async () => {
         if (!validateForm()) return;
@@ -66,7 +128,7 @@ const RelievingExperienceEditor = () => {
 
                 pdf.addImage(dataUrl, 'PNG', 0, 0, 210, 297);
             }
-            pdf.save(`Relieving_Experience_Letter_${formData.toName || 'Employee'}.pdf`);
+            pdf.save(`Relieving_&_Experience_Letter_${formData.toName || 'Employee'}.pdf`);
         } catch (error) {
             console.error('PDF download error:', error);
             alert('Failed to generate PDF.');
@@ -129,14 +191,9 @@ const RelievingExperienceEditor = () => {
             const response = await API.post('/offer/send-email', {
                 toEmail: recipientEmail,
                 candidateName: formData.toName || 'Employee',
-                customSubject: `Relieving & Experience Letter - ${formData.toName}`,
-                customMailContent: `Dear ${formData.toName},
-
-Please find attached your Relieving & Experience Letter.
-
-Regards,
-HR Team
-VTAB Square Pvt Ltd`,
+                customSubject: `Relieving & Experience Letter – ${formData.toName || 'Employee'}`,
+                customFileName: `Relieving_&_Experience_Letter_${formData.toName || 'Employee'}.pdf`,
+                customMailContent: coverLetter,
                 pdfBase64: pdfDataUri
             });
 
@@ -221,13 +278,23 @@ VTAB Square Pvt Ltd`,
                                     />
                                 </div>
                                 <div>
-                                    <label className={labelClass}>Job Title <span className="text-red-500">*</span></label>
+                                    <label className={labelClass}>Job Title (at relieving) <span className="text-red-500">*</span></label>
+                                    <input
+                                        type="text"
+                                        className={inputClass}
+                                        placeholder="e.g. Senior Data Analyst"
+                                        value={formData.jobTitle}
+                                        onChange={(e) => setFormData({ ...formData, jobTitle: e.target.value })}
+                                    />
+                                </div>
+                                <div>
+                                    <label className={labelClass}>Business Title <span className="text-red-500">*</span></label>
                                     <input
                                         type="text"
                                         className={inputClass}
                                         placeholder="e.g. Data Analyst"
-                                        value={formData.designation}
-                                        onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
+                                        value={formData.businessTitle}
+                                        onChange={(e) => setFormData({ ...formData, businessTitle: e.target.value })}
                                     />
                                 </div>
                             </div>
@@ -246,6 +313,7 @@ VTAB Square Pvt Ltd`,
                                     <input
                                         type="date"
                                         className={inputClass}
+                                        min={todayStr}
                                         onChange={(e) => {
                                             const d = new Date(e.target.value);
                                             setFormData({ ...formData, date: d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) });
@@ -261,8 +329,43 @@ VTAB Square Pvt Ltd`,
                                         onChange={(e) => setFormData({ ...formData, fromDate: e.target.value })}
                                     />
                                 </div>
+                                <div>
+                                    <label className={labelClass}>Relieving Date <span className="text-red-500">*</span></label>
+                                    <input
+                                        type="date"
+                                        className={inputClass}
+                                        min={tomorrowStr}
+                                        value={formData.relievingDate}
+                                        onChange={(e) => setFormData({ ...formData, relievingDate: e.target.value })}
+                                    />
+                                </div>
                             </div>
                         </section>
+
+                        {/* Cover Letter Editor - Commented out as requested
+                        <section>
+                            <div className="flex items-center gap-3 mb-6">
+                                <div className="p-2 bg-indigo-50 rounded-lg">
+                                    <Mail className="w-4 h-4 text-indigo-600" />
+                                </div>
+                                <h3 className="text-slate-900 font-bold text-base">Cover Letter</h3>
+                            </div>
+                            <div className="space-y-4">
+                                <p className="text-[10px] text-slate-500 bg-slate-50 p-3 rounded-lg border border-slate-100 italic">
+                                    This content will be used as the body of the email when sending the letter.
+                                </p>
+                                <div>
+                                    <label className={labelClass}>Email Body Preview</label>
+                                    <textarea
+                                        className={`${inputClass} min-h-[300px] resize-none text-[13px] leading-relaxed font-serif`}
+                                        value={coverLetter}
+                                        onChange={(e) => setCoverLetter(e.target.value)}
+                                        placeholder="Enter the email body..."
+                                    />
+                                </div>
+                            </div>
+                        </section>
+                        */}
                     </div>
                 </div>
 
@@ -280,20 +383,25 @@ VTAB Square Pvt Ltd`,
                                         IND: (996) 259-7975
                                     </div>
                                     <div className="flex flex-col items-center">
-                                        <div className="mb-2">
-                                            <img src="/vtab.jpg" alt="VTAB" className="w-16 h-16 object-contain" />
+                                        <div className="mb-2 bg-white p-2 w-18 h-18 flex items-center justify-center">
+                                            <img src="/vtab.jpg" alt="VTAB" className="w-10 h-10 object-contain" />
                                         </div>
+                                        <div className="text-[10px] font-bold tracking-widest uppercase text-white opacity-80 mb-2">Now part of</div>
                                         <img src="/siroco.jpeg" alt="SIROCO" className="h-8 object-contain" />
                                     </div>
                                 </div>
 
-                                <div className="flex-1 flex flex-col items-center justify-center text-center">
-                                    <div className="text-white text-3xl font-bold tracking-wide mb-2 uppercase">Relieving letter & Experience Letter</div>
+                                <div className="flex-1 flex flex-col items-center justify-center text-center px-12">
+                                    <div className="text-white text-2xl font-medium mb-6 uppercase tracking-[0.2em] opacity-90 text-[14px]">Prepared for</div>
+                                    <div className="w-64 h-[1px] bg-white/20 mb-8"></div>
+                                    <div className="text-white text-xl font-light tracking-[0.15em] uppercase leading-relaxed text-[16px]">
+                                        Relieving letter &<br />Experience Letter
+                                    </div>
                                 </div>
 
                                 <div className="bg-white pt-10 px-12 pb-12 mt-auto">
-                                    <h4 className="text-[#0A2458] font-bold text-sm mb-2 text-center">Statement of Confidentiality</h4>
-                                    <p className="text-[9px] leading-relaxed text-slate-700 text-center">
+                                    <h4 className="text-[#0A2458] font-bold text-xs mb-1 text-center italic">Statement of Confidentiality</h4>
+                                    <p className="text-[10px] leading-relaxed text-slate-800 text-center font-medium opacity-80">
                                         This proposal has been distributed on a confidential basis for your information only. By accepting it, you agree not to disseminate it to any other person or entity in any manner and not to use the information for any purpose other than considering opportunities for a cooperative business relationship with owner of portfolio.
                                     </p>
                                 </div>
@@ -310,7 +418,7 @@ VTAB Square Pvt Ltd`,
                                     </div>
                                     <div className="flex flex-col items-center">
                                         <div className="mb-2">
-                                            <img src="/vtab.jpg" alt="VTAB" className="w-16 h-16 object-contain" />
+                                            <img src="/vtab.jpg" alt="VTAB" className="w-10 h-10 object-contain" />
                                         </div>
                                         <div className="text-white text-[7px] font-bold tracking-widest uppercase mb-1">NOW PART OF</div>
                                         <img src="/siroco.jpeg" alt="SIROCO" className="h-8 object-contain" />
@@ -334,7 +442,7 @@ VTAB Square Pvt Ltd`,
                                             This is to inform you that your letter of resignation has been accepted and you are relieved from the services of <strong>VTAB Square Private Limited</strong>.
                                         </p>
                                         <p>
-                                            This is also to certify that you had worked with the company from <strong>{formData.fromDate || '[From Date]'}</strong>, and Job Title at the time of relieving is <strong>{formData.designation || '[Designation]'}</strong> and your business title <strong>"{formData.designation || '[Designation]'}"</strong>.
+                                            This is also to certify that you had worked with the company from <strong>{formData.fromDate || '[From Date]'}</strong>, and Job Title at the time of relieving is <strong>{formData.jobTitle || '[Job Title]'}</strong> and your business title <strong>"{formData.businessTitle || '[Business Title]'}"</strong>. and last day of working with as is <strong>{formData.relievingDate || '[Relieving Date]'}</strong>.
                                         </p>
                                         <p>
                                             We wish you all the very best in your future endeavors.
@@ -457,6 +565,15 @@ VTAB Square Pvt Ltd`,
                                 />
                             </div>
 
+                            {/* Message Preview - Commented out as requested
+                            <div>
+                                <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Message Preview</label>
+                                <div className="bg-slate-50 border border-slate-100 rounded-2xl p-5 text-[13px] text-slate-600 leading-relaxed font-serif whitespace-pre-wrap max-h-[250px] overflow-y-auto custom-scrollbar">
+                                    {coverLetter}
+                                </div>
+                            </div>
+                            */}
+
                             {mailStatus.message && (
                                 <div className={`p-4 rounded-2xl text-sm font-semibold ${mailStatus.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>
                                     {mailStatus.message}
@@ -480,3 +597,5 @@ VTAB Square Pvt Ltd`,
 };
 
 export default RelievingExperienceEditor;
+
+

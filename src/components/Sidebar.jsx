@@ -16,7 +16,9 @@ const Sidebar = () => {
     const menuItems = [
         { name: 'Offer Letter Editor', path: '/editor', icon: <FileText className="w-5 h-5 flex-shrink-0" /> },
         { name: 'Policy Agreement', path: '/policy', icon: <FileCheck className="w-5 h-5 flex-shrink-0" /> },
-        { name: 'Relieving & Experience', path: '/relieving-letter', icon: <FileCheck className="w-5 h-5 flex-shrink-0" /> }
+        { name: 'Relieving & Experience', path: '/relieving-letter', icon: <FileCheck className="w-5 h-5 flex-shrink-0" /> },
+        { name: 'Probation Confirmation', path: '/probation-letter', icon: <FileCheck className="w-5 h-5 flex-shrink-0" /> },
+        { name: 'Salary Hike Notification', path: '/salary-hike', icon: <FileCheck className="w-5 h-5 flex-shrink-0" /> }
     ];
 
     const NavContent = ({ onClickItem }) => (
