@@ -78,11 +78,47 @@ VTAB Square Pvt Ltd
         ];
 
         const missingFields = requiredFields.filter(field => !formData[field]);
-
         if (missingFields.length > 0) {
             alert('Please fill in all mandatory fields (including employee photo) before proceeding.');
             return false;
         }
+
+        const alphaOnly = /^[a-zA-Z\s.,''()-]+$/;
+        const numericOnly = /^\d+(\.\d+)?$/;
+
+        if (!alphaOnly.test(formData.toName)) {
+            alert('Employee Name must contain alphabets only.');
+            return false;
+        }
+        if (!alphaOnly.test(formData.designation)) {
+            alert('Designation must contain alphabets only.');
+            return false;
+        }
+        if (!alphaOnly.test(formData.reportingManager)) {
+            alert('Reporting Manager must contain alphabets only.');
+            return false;
+        }
+        if (!numericOnly.test(formData.doorNo)) {
+            alert('Door No must contain numbers only.');
+            return false;
+        }
+        if (!alphaOnly.test(formData.district)) {
+            alert('District must contain alphabets only.');
+            return false;
+        }
+        if (!alphaOnly.test(formData.state)) {
+            alert('State must contain alphabets only.');
+            return false;
+        }
+        if (!numericOnly.test(formData.pincode)) {
+            alert('Pincode must contain numbers only.');
+            return false;
+        }
+        if (!numericOnly.test(formData.annualPackage)) {
+            alert('Revised Annual Package must be a number.');
+            return false;
+        }
+
         return true;
     };
 
@@ -263,7 +299,11 @@ VTAB Square Pvt Ltd
                                         className={inputClass}
                                         placeholder="e.g. Mr.Syed"
                                         value={formData.toName}
-                                        onChange={(e) => setFormData({ ...formData, toName: e.target.value })}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            const filteredValue = value.replace(/[^a-zA-Z\s.,''()-]/g, '');
+                                            setFormData({ ...formData, toName: filteredValue });
+                                        }}
                                     />
                                 </div>
                                 <div>
@@ -308,7 +348,16 @@ VTAB Square Pvt Ltd
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="col-span-1">
                                     <label className={labelClass}>Door No</label>
-                                    <input type="text" className={inputClass} value={formData.doorNo} onChange={(e) => setFormData({ ...formData, doorNo: e.target.value })} />
+                                    <input
+                                        type="text"
+                                        className={inputClass}
+                                        value={formData.doorNo}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            const filteredValue = value.replace(/\D/g, '');
+                                            setFormData({ ...formData, doorNo: filteredValue });
+                                        }}
+                                    />
                                 </div>
                                 <div className="col-span-1">
                                     <label className={labelClass}>Street</label>
@@ -324,15 +373,42 @@ VTAB Square Pvt Ltd
                                 </div>
                                 <div>
                                     <label className={labelClass}>District</label>
-                                    <input type="text" className={inputClass} value={formData.district} onChange={(e) => setFormData({ ...formData, district: e.target.value })} />
+                                    <input
+                                        type="text"
+                                        className={inputClass}
+                                        value={formData.district}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            const filteredValue = value.replace(/[^a-zA-Z\s.,''()-]/g, '');
+                                            setFormData({ ...formData, district: filteredValue });
+                                        }}
+                                    />
                                 </div>
                                 <div>
                                     <label className={labelClass}>State</label>
-                                    <input type="text" className={inputClass} value={formData.state} onChange={(e) => setFormData({ ...formData, state: e.target.value })} />
+                                    <input
+                                        type="text"
+                                        className={inputClass}
+                                        value={formData.state}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            const filteredValue = value.replace(/[^a-zA-Z\s.,''()-]/g, '');
+                                            setFormData({ ...formData, state: filteredValue });
+                                        }}
+                                    />
                                 </div>
                                 <div className="col-span-2">
                                     <label className={labelClass}>Pincode</label>
-                                    <input type="text" className={inputClass} value={formData.pincode} onChange={(e) => setFormData({ ...formData, pincode: e.target.value })} />
+                                    <input
+                                        type="text"
+                                        className={inputClass}
+                                        value={formData.pincode}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            const filteredValue = value.replace(/\D/g, '');
+                                            setFormData({ ...formData, pincode: filteredValue });
+                                        }}
+                                    />
                                 </div>
                             </div>
                         </section>
@@ -348,11 +424,31 @@ VTAB Square Pvt Ltd
                             <div className="space-y-5">
                                 <div>
                                     <label className={labelClass}>Designation</label>
-                                    <input type="text" className={inputClass} placeholder="e.g. Power Platform Developer" value={formData.designation} onChange={(e) => setFormData({ ...formData, designation: e.target.value })} />
+                                    <input
+                                        type="text"
+                                        className={inputClass}
+                                        placeholder="e.g. Power Platform Developer"
+                                        value={formData.designation}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            const filteredValue = value.replace(/[^a-zA-Z\s.,''()-]/g, '');
+                                            setFormData({ ...formData, designation: filteredValue });
+                                        }}
+                                    />
                                 </div>
                                 <div>
                                     <label className={labelClass}>Reporting Manager</label>
-                                    <input type="text" className={inputClass} placeholder="e.g. Bala" value={formData.reportingManager} onChange={(e) => setFormData({ ...formData, reportingManager: e.target.value })} />
+                                    <input
+                                        type="text"
+                                        className={inputClass}
+                                        placeholder="e.g. Bala"
+                                        value={formData.reportingManager}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            const filteredValue = value.replace(/[^a-zA-Z\s.,''()-]/g, '');
+                                            setFormData({ ...formData, reportingManager: filteredValue });
+                                        }}
+                                    />
                                 </div>
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
@@ -366,7 +462,17 @@ VTAB Square Pvt Ltd
                                 </div>
                                 <div>
                                     <label className={labelClass}>Revised Annual Package</label>
-                                    <input type="text" className={inputClass} placeholder="e.g. 14000" value={formData.annualPackage} onChange={(e) => setFormData({ ...formData, annualPackage: e.target.value })} />
+                                    <input
+                                        type="text"
+                                        className={inputClass}
+                                        placeholder="e.g. 14000"
+                                        value={formData.annualPackage}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            const filteredValue = value.replace(/\D/g, '');
+                                            setFormData({ ...formData, annualPackage: filteredValue });
+                                        }}
+                                    />
                                 </div>
                             </div>
                         </section>

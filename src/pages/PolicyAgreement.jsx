@@ -68,6 +68,27 @@ VTAB Square Pvt Ltd
             alert('Please fill in all mandatory fields before proceeding.');
             return false;
         }
+
+        const alphaOnly = /^[a-zA-Z\s.,''()-]+$/;
+        const numericOnly = /^\d+(\.\d+)?$/;
+
+        if (!alphaOnly.test(formData.candidateName)) {
+            alert('Candidate Name must contain alphabets only.');
+            return false;
+        }
+        if (!numericOnly.test(formData.stipend)) {
+            alert('Training (Stipend) must be a number.');
+            return false;
+        }
+        if (!numericOnly.test(formData.probationSalary)) {
+            alert('Probation (Salary) must be a number.');
+            return false;
+        }
+        if (!numericOnly.test(formData.postProbationSalary)) {
+            alert('Post-Probation (Salary) must be a number.');
+            return false;
+        }
+
         return true;
     };
 
@@ -240,7 +261,11 @@ VTAB Square Pvt Ltd
                                         className={inputClass}
                                         placeholder="e.g. Sanjay S"
                                         value={formData.candidateName}
-                                        onChange={(e) => setFormData({ ...formData, candidateName: e.target.value })}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            const filteredValue = value.replace(/[^a-zA-Z\s.,''()-]/g, '');
+                                            setFormData({ ...formData, candidateName: filteredValue });
+                                        }}
                                     />
                                 </div>
                             </div>

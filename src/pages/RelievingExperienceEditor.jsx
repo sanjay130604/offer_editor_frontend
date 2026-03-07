@@ -70,6 +70,21 @@ VTAB Square Pvt Ltd
             return false;
         }
 
+        const alphaOnly = /^[a-zA-Z\s.,''()-]+$/;
+
+        if (!alphaOnly.test(formData.toName)) {
+            alert('Employee Name must contain alphabets only.');
+            return false;
+        }
+        if (!alphaOnly.test(formData.jobTitle)) {
+            alert('Job Title must contain alphabets only.');
+            return false;
+        }
+        if (!alphaOnly.test(formData.businessTitle)) {
+            alert('Business Title must contain alphabets only.');
+            return false;
+        }
+
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
@@ -77,7 +92,7 @@ VTAB Square Pvt Ltd
         const relDate = new Date(formData.relievingDate);
 
         if (joinedDate < today) {
-            alert('Joined Date cannot be in the past.');
+            alert('Joined Date cannot be in the past. Please select today or a future date.');
             return false;
         }
 
@@ -264,7 +279,11 @@ VTAB Square Pvt Ltd
                                         className={inputClass}
                                         placeholder="e.g. Syed"
                                         value={formData.toName}
-                                        onChange={(e) => setFormData({ ...formData, toName: e.target.value })}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            const filteredValue = value.replace(/[^a-zA-Z\s.,''()-]/g, '');
+                                            setFormData({ ...formData, toName: filteredValue });
+                                        }}
                                     />
                                 </div>
                                 <div>
@@ -284,7 +303,11 @@ VTAB Square Pvt Ltd
                                         className={inputClass}
                                         placeholder="e.g. Senior Data Analyst"
                                         value={formData.jobTitle}
-                                        onChange={(e) => setFormData({ ...formData, jobTitle: e.target.value })}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            const filteredValue = value.replace(/[^a-zA-Z\s.,''()-]/g, '');
+                                            setFormData({ ...formData, jobTitle: filteredValue });
+                                        }}
                                     />
                                 </div>
                                 <div>
@@ -294,7 +317,11 @@ VTAB Square Pvt Ltd
                                         className={inputClass}
                                         placeholder="e.g. Data Analyst"
                                         value={formData.businessTitle}
-                                        onChange={(e) => setFormData({ ...formData, businessTitle: e.target.value })}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            const filteredValue = value.replace(/[^a-zA-Z\s.,''()-]/g, '');
+                                            setFormData({ ...formData, businessTitle: filteredValue });
+                                        }}
                                     />
                                 </div>
                             </div>
@@ -326,6 +353,7 @@ VTAB Square Pvt Ltd
                                         type="date"
                                         className={inputClass}
                                         value={formData.fromDate}
+                                        min={todayStr}
                                         onChange={(e) => setFormData({ ...formData, fromDate: e.target.value })}
                                     />
                                 </div>

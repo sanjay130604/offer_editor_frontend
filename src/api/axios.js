@@ -2,7 +2,7 @@ import axios from 'axios';
 
 const API = axios.create({
     baseURL: import.meta.env.MODE === 'production'
-        ? 'https://offer-editor-backend.onrender.com/api'
+        ? 'https://offergenerator.vtabsquare.com/api'
         : 'http://localhost:5000/api',
 });
 

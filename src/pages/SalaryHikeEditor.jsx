@@ -76,11 +76,39 @@ VTAB Square Pvt Ltd
         ];
 
         const missingFields = requiredFields.filter(field => !formData[field]);
-
         if (missingFields.length > 0) {
             alert('Please fill in all mandatory fields before proceeding.');
             return false;
         }
+
+        const alphaOnly = /^[a-zA-Z\s.,''()-]+$/;
+        const numericOnly = /^\d+(\.\d+)?$/;
+
+        if (!alphaOnly.test(formData.employeeName)) {
+            alert('Employee Name must contain alphabets only.');
+            return false;
+        }
+        if (!numericOnly.test(formData.doorNo)) {
+            alert('Door No must contain numbers only.');
+            return false;
+        }
+        if (!alphaOnly.test(formData.district)) {
+            alert('District must contain alphabets only.');
+            return false;
+        }
+        if (!alphaOnly.test(formData.state)) {
+            alert('State must contain alphabets only.');
+            return false;
+        }
+        if (!numericOnly.test(formData.pincode)) {
+            alert('Pincode must contain numbers only.');
+            return false;
+        }
+        if (!numericOnly.test(formData.newSalary)) {
+            alert('New Salary (INR) must be a number.');
+            return false;
+        }
+
         return true;
     };
 
@@ -265,7 +293,11 @@ VTAB Square Pvt Ltd
                                         className={inputClass}
                                         placeholder="e.g. Syed"
                                         value={formData.employeeName}
-                                        onChange={(e) => setFormData({ ...formData, employeeName: e.target.value })}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            const filteredValue = value.replace(/[^a-zA-Z\s.,''()-]/g, '');
+                                            setFormData({ ...formData, employeeName: filteredValue });
+                                        }}
                                     />
                                 </div>
                                 <div>
@@ -308,7 +340,11 @@ VTAB Square Pvt Ltd
                                         type="text"
                                         className={inputClass}
                                         value={formData.doorNo}
-                                        onChange={(e) => setFormData({ ...formData, doorNo: e.target.value })}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            const filteredValue = value.replace(/\D/g, '');
+                                            setFormData({ ...formData, doorNo: filteredValue });
+                                        }}
                                     />
                                 </div>
                                 <div className="col-span-1">
@@ -344,7 +380,11 @@ VTAB Square Pvt Ltd
                                         type="text"
                                         className={inputClass}
                                         value={formData.district}
-                                        onChange={(e) => setFormData({ ...formData, district: e.target.value })}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            const filteredValue = value.replace(/[^a-zA-Z\s.,''()-]/g, '');
+                                            setFormData({ ...formData, district: filteredValue });
+                                        }}
                                     />
                                 </div>
                                 <div>
@@ -353,7 +393,11 @@ VTAB Square Pvt Ltd
                                         type="text"
                                         className={inputClass}
                                         value={formData.state}
-                                        onChange={(e) => setFormData({ ...formData, state: e.target.value })}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            const filteredValue = value.replace(/[^a-zA-Z\s.,''()-]/g, '');
+                                            setFormData({ ...formData, state: filteredValue });
+                                        }}
                                     />
                                 </div>
                                 <div className="col-span-2">
@@ -362,7 +406,11 @@ VTAB Square Pvt Ltd
                                         type="text"
                                         className={inputClass}
                                         value={formData.pincode}
-                                        onChange={(e) => setFormData({ ...formData, pincode: e.target.value })}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            const filteredValue = value.replace(/\D/g, '');
+                                            setFormData({ ...formData, pincode: filteredValue });
+                                        }}
                                     />
                                 </div>
                             </div>
@@ -384,7 +432,11 @@ VTAB Square Pvt Ltd
                                         className={inputClass}
                                         placeholder="e.g. 20000"
                                         value={formData.newSalary}
-                                        onChange={(e) => setFormData({ ...formData, newSalary: e.target.value })}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            const filteredValue = value.replace(/\D/g, '');
+                                            setFormData({ ...formData, newSalary: filteredValue });
+                                        }}
                                     />
                                 </div>
                                 <div>
