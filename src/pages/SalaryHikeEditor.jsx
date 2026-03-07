@@ -53,7 +53,9 @@ If you have any questions regarding this revision, please feel free to contact t
 Congratulations on this well-deserved salary hike, and we look forward to your continued contributions to the growth and success of the organization.
 
 Best Regards,
-HR Department
+Vimala C
+Managing Director
+Authorized Signatory
 VTAB Square Pvt Ltd
 (Now Part of Siroco)`);
     }, [formData.employeeName, formData.newSalary, formData.effectiveDate]);
@@ -527,7 +529,7 @@ VTAB Square Pvt Ltd
                                         IND: (996) 259-7975
                                     </div>
                                     <div className="flex flex-col items-center">
-                                        <div className="mb-2 bg-white rounded p-2 w-14 h-14 flex items-center justify-center">
+                                                                                <div className="mb-2 bg-white p-2 w-14 h-14 flex items-center justify-center">
                                             <img src="/vtab.jpg" alt="VTAB" className="w-10 h-10 object-contain" />
                                         </div>
                                         <div className="text-[10px] font-bold tracking-widest uppercase text-white opacity-80 mb-2">Now part of</div>
@@ -585,7 +587,11 @@ VTAB Square Pvt Ltd
                                             <div className="mb-4">
                                                 <img src="/sign.jpeg" alt="Signature" className="h-16 w-auto object-contain" />
                                             </div>
-                                            <p className="font-bold">Director IT & HR.</p>
+                                            <div className="w-52 border-b border-slate-300 mt-2 mb-2"></div>
+                                            Authorized Signatory<br />
+                                            Vimala C.<br />
+                                            Managing Director<br />
+                                            VTAB Square Pvt Ltd (Now Part of Siroco)
                                         </div>
                                     </div>
                                 </div>

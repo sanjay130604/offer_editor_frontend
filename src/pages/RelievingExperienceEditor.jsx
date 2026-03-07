@@ -31,8 +31,8 @@ We wish you continued success in your future endeavors.
 If you require any additional documentation or assistance, please feel free to contact us.
 
 Best Regards,
-Brindha
-Director – IT & HR
+Vimala C
+Managing Director
 Authorized Signatory
 VTAB Square Pvt Ltd
 (Now Part of Siroco)`);
@@ -445,7 +445,7 @@ VTAB Square Pvt Ltd
                                         IND: (996) 259-7975
                                     </div>
                                     <div className="flex flex-col items-center">
-                                        <div className="mb-2">
+                                        <div className="mb-2 bg-white p-2 w-14 h-14 flex items-center justify-center">
                                             <img src="/vtab.jpg" alt="VTAB" className="w-10 h-10 object-contain" />
                                         </div>
                                         <div className="text-white text-[7px] font-bold tracking-widest uppercase mb-1">NOW PART OF</div>

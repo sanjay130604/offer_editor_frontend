@@ -54,7 +54,9 @@ If you have any questions or require further clarification, please feel free to 
 Congratulations and best wishes for your continued journey with us.
 
 Best Regards,
-HR Department
+Vimala C
+Managing Director
+Authorized Signatory
 VTAB Square Pvt Ltd
 (Now Part of Siroco)`);
     }, [formData.toName, formData.designation, formData.reportingManager, formData.annualHike, formData.effectiveDate]);
@@ -551,7 +553,10 @@ VTAB Square Pvt Ltd
                                         US: (844) 708-0008<br />
                                         IND: (996) 259-7975
                                     </div>
-                                    <div className="flex flex-col items-center"><div class="mb-2 bg-white rounded p-2 w-14 h-14 flex items-center justify-center"><img src="/vtab.jpg" alt="VTAB" className="w-10 h-10 object-contain" /></div><img src="/vtab.jpg" alt="VTAB" className="REMOVE" />
+                                    <div className="flex flex-col items-center">
+                                        <div className="mb-2 bg-white p-2 w-14 h-14 flex items-center justify-center">
+                                            <img src="/vtab.jpg" alt="VTAB" className="w-10 h-10 object-contain" />
+                                        </div>
                                         <div className="text-[8px] font-bold tracking-widest uppercase text-white opacity-80">Now part of</div>
                                         <img src="/siroco.jpeg" alt="SIROCO" className="w-28 object-contain" />
                                     </div>
@@ -610,8 +615,11 @@ VTAB Square Pvt Ltd
                                             <img src="/sign.jpeg" alt="Signature" className="h-[70px] w-auto object-contain mix-blend-multiply" />
                                         </div>
                                         <div>Sincerely,</div>
-                                        <div>Director IT & HR.</div>
-                                        <div>VTAB Square Pvt Ltd (Now Part of Siroco)</div>
+                                        <div className="w-52 border-b border-slate-300 mt-2 mb-2"></div>
+                                        Authorized Signatory<br />
+                                        Vimala C.<br />
+                                        Managing Director<br />
+                                        VTAB Square Pvt Ltd (Now Part of Siroco)
                                     </div>
                                 </div>
 

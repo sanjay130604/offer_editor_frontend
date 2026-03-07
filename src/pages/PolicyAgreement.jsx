@@ -16,7 +16,8 @@ const PolicyAgreement = () => {
         internshipMonths: 6,
         trainingMonths: 2,
         probationMonths: 4,
-        postProbationMonths: 2
+        postProbationMonths: 2,
+        employeeType: 'Internship'
     });
     const [showMailModal, setShowMailModal] = useState(false);
     const [recipientEmail, setRecipientEmail] = useState('');
@@ -51,18 +52,24 @@ Please feel free to contact the HR team if you have any questions or require fur
 
 We look forward to your successful journey with VTAB Square Pvt Ltd.
 
-Best Regards,
-HR Director
-VTAB Square Pvt Ltd
-(Now Part of Siroco)`);
+Best regards,
+Vimala C.
+Managing Director
+Authorized Signatory
+VTAB Square Pvt Ltd (Now Part of Siroco)
+`);
     }, [formData.candidateName, formData.date]);
 
     const validateForm = () => {
         const required = [
             'candidateName', 'stipend', 'probationSalary', 'postProbationSalary',
-            'workStartTime', 'workEndTime', 'internshipMonths', 'trainingMonths',
+            'workStartTime', 'workEndTime', 'trainingMonths',
             'probationMonths', 'postProbationMonths'
         ];
+        if (formData.employeeType === 'Internship') {
+            required.push('internshipMonths');
+        }
+
         const missing = required.filter(f => !formData[f]);
         if (missing.length > 0) {
             alert('Please fill in all mandatory fields before proceeding.');
@@ -74,6 +81,10 @@ VTAB Square Pvt Ltd
 
         if (!alphaOnly.test(formData.candidateName)) {
             alert('Candidate Name must contain alphabets only.');
+            return false;
+        }
+        if (formData.employeeType === 'Internship' && !numericOnly.test(formData.internshipMonths)) {
+            alert('Internship months must be a number.');
             return false;
         }
         if (!numericOnly.test(formData.stipend)) {
@@ -268,6 +279,33 @@ VTAB Square Pvt Ltd
                                         }}
                                     />
                                 </div>
+                                <div>
+                                    <label className={labelClass}>Employee Type <span className="text-red-500">*</span></label>
+                                    <div className="flex gap-4 mt-2">
+                                        <label className="flex items-center gap-2 cursor-pointer group">
+                                            <input
+                                                type="radio"
+                                                name="employeeType"
+                                                value="Internship"
+                                                checked={formData.employeeType === 'Internship'}
+                                                onChange={(e) => setFormData({ ...formData, employeeType: e.target.value, internshipMonths: 6 })}
+                                                className="w-4 h-4 text-indigo-600 border-slate-300 focus:ring-indigo-500"
+                                            />
+                                            <span className="text-sm text-slate-700 font-medium group-hover:text-indigo-600 transition-colors">Internship</span>
+                                        </label>
+                                        <label className="flex items-center gap-2 cursor-pointer group">
+                                            <input
+                                                type="radio"
+                                                name="employeeType"
+                                                value="FTE"
+                                                checked={formData.employeeType === 'FTE'}
+                                                onChange={(e) => setFormData({ ...formData, employeeType: e.target.value, internshipMonths: 'Not Applicable' })}
+                                                className="w-4 h-4 text-indigo-600 border-slate-300 focus:ring-indigo-500"
+                                            />
+                                            <span className="text-sm text-slate-700 font-medium group-hover:text-indigo-600 transition-colors">FTE (Full Time Employee)</span>
+                                        </label>
+                                    </div>
+                                </div>
                             </div>
                         </section>
 
@@ -352,9 +390,10 @@ VTAB Square Pvt Ltd
                                 <div>
                                     <label className={labelClass}>Internship <span className="text-red-500">*</span></label>
                                     <input
-                                        type="number"
-                                        className={inputClass}
+                                        type={formData.employeeType === 'FTE' ? "text" : "number"}
+                                        className={`${inputClass} ${formData.employeeType === 'FTE' ? 'bg-slate-50 text-slate-400 cursor-not-allowed' : ''}`}
                                         value={formData.internshipMonths}
+                                        disabled={formData.employeeType === 'FTE'}
                                         onChange={(e) => setFormData({ ...formData, internshipMonths: e.target.value })}
                                     />
                                 </div>
@@ -441,7 +480,7 @@ VTAB Square Pvt Ltd
                                     <div className="text-2xl font-medium mb-6 uppercase tracking-[0.2em] opacity-90 text-[14px]">Prepared for</div>
                                     <div className="w-64 h-[1px] bg-white/20 mb-8" />
                                     <div className="text-xl font-light tracking-[0.15em] uppercase leading-relaxed text-[16px]">
-                                        Internship and salary structure
+                                        Policy Agreement Document
                                     </div>
                                 </div>
                                 <div className="bg-white pt-10 px-12 pb-12 mt-auto">
@@ -462,7 +501,7 @@ VTAB Square Pvt Ltd
                                         IND: (996) 258-7975
                                     </div>
                                     <div className="flex flex-col items-center">
-                                        <div className="mb-2 bg-white rounded p-2 w-14 h-14 flex items-center justify-center">
+                                        <div className="mb-2 bg-white p-2 w-14 h-14 flex items-center justify-center">
                                             <img src="/vtab.jpg" alt="VTAB" className="w-10 h-10 object-contain" />
                                         </div>
                                         <div className="text-[9px] font-bold tracking-widest uppercase">NOW PART OF</div>
@@ -471,7 +510,7 @@ VTAB Square Pvt Ltd
                                 </div>
 
                                 <div className="px-16 py-10 flex-1">
-                                    <h2 className="text-center font-bold text-lg mb-10 text-gray-900">Internship and salary structure</h2>
+                                    <h2 className="text-center font-bold text-lg mb-10 text-gray-900">Policy Agreement Document</h2>
 
                                     <div className="flex justify-end mb-6">
                                         <div style={{ width: '80px', height: '90px', border: '1px solid #999' }} className="flex items-end justify-center pb-1">
@@ -580,11 +619,11 @@ VTAB Square Pvt Ltd
                                             <li>Provide your educational certificates.</li>
                                         </ul>
 
-                                        <div className="mt-12">
-                                            <p>Regards,</p>
-                                            <p className="font-bold">HR – Director</p>
-                                            <p>VTAB Square Pvt Ltd (Now Part of Siroco)</p>
-                                        </div>
+                                        <div className="w-52 border-b border-slate-300 mt-2 mb-2"></div>
+                                        Authorized Signatory<br />
+                                        Vimala C.<br />
+                                        Managing Director<br />
+                                        VTAB Square Pvt Ltd (Now Part of Siroco)
                                     </div>
                                 </div>
 

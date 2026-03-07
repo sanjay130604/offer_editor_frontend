@@ -212,16 +212,22 @@ const OfferEditor = () => {
  
  Greetings.
 
-Thank you for confirming my joining with VTAB Square Pvt Ltd as a ${formData.designation || 'Paid Intern'} effective from ${joinedDateFormatted}. I acknowledge the receipt of the Employment Joining Confirmation Letter.
+We are pleased to confirm your joining with VTAB Square Pvt. Ltd. as a ${formData.designation || 'Paid Intern'}, effective ${joinedDateFormatted}
 
-I am grateful for this opportunity and look forward to working under the guidance of my reporting manager, ${formData.reportingManager?.startsWith('Mr.') ? '' : 'Mr. '}${formData.reportingManager || 'Vignesh Raja'}, and contributing to the growth and success of the organization.
+This is to acknowledge and formally confirm your employment with us. Please consider this as your Employment Joining Confirmation.
 
-Please let me know if any additional information or documentation is required from my side.
+We look forward to having you on our team and wish you a successful journey with VTAB Square Pvt. Ltd.
+
+Your Reporting Manager is  ${formData.reportingManager?.startsWith('Mr.') ? '' : 'Mr. '}${formData.reportingManager || 'Vignesh Raja'}.
 
 Thank you.
 
 Best regards,
-${formData.toName || 'Sanjay S'}`,
+Vimala C.
+Managing Director
+Authorized Signatory
+VTAB Square Pvt Ltd (Now Part of Siroco)
+`,
                 pdfBase64: pdfDataUri
             });
 
@@ -602,9 +608,10 @@ ${formData.toName || 'Sanjay S'}`,
                                             <img src="/sign.jpeg" alt="Signature" className="h-12 w-auto object-contain opacity-90" />
                                         </div>
                                         <div className="w-52 border-b border-slate-300 mt-2 mb-2"></div>
-                                        [Authorized Signatory Name]<br />
-                                        Director<br />
-                                        VTAB Square Pvt Ltd
+                                        Authorized Signatory<br />
+                                        Vimala C.<br />
+                                        Managing Director<br />
+                                        VTAB Square Pvt Ltd (Now Part of Siroco)
                                     </div>
                                 </div>
 
